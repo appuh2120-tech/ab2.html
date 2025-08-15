@@ -1,0 +1,51 @@
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js"></script>
+
+<script>
+    // 1. Firebase Config (ಇಲ್ಲಿ ನಿನ್ನ config ಹಾಕು)
+    const firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+        projectId: "YOUR_PROJECT_ID",
+    };
+
+    // 2. Firebase Init
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let cart = [];
+
+    function addToCart(name, price) {
+        let existing = cart.find(item => item.name === name);
+        if (existing) {
+            existing.qty++;
+        } else {
+            cart.push({name, price, qty:1});
+        }
+        updateCartCount();
+    }
+
+    function updateCartCount() {
+        document.getElementById('cartCount').innerText = cart.reduce((a,b) => a + b.qty, 0);
+    }
+
+    function placeOrder() {
+        let name = prompt("Enter your name:");
+        let address = prompt("Enter your address:");
+        if (!name || !address) return alert("❌ Fill all details");
+
+        db.collection("orders").add({
+            customerName: name,
+            customerAddress: address,
+            items: cart,
+            orderDate: new Date()
+        }).then(() => {
+            alert("✅ Order saved to database!");
+            cart = [];
+            updateCartCount();
+        }).catch(err => {
+            alert("❌ Error: " + err.message);
+        });
+    }
+</script>
